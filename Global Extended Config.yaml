@@ -1,0 +1,128 @@
+# Clash-Verge     全局扩展配置
+# UpdateTime      2026年12月13日19点11分
+# Docs1           https://wiki.metacubex.one/
+# Docs2           https://clash-verge-rev.github.io/index.html
+
+global-ua: clash-verge/v2.5.10
+pr: &pr {type: select, proxies: [芜湖起飞, 香港节点, 台湾节点, 狮城节点, 日本节点, 美国节点, 手动挡位, DIRECT]}
+p: &p {type: http, interval: 604800, proxy: 芜湖起飞}
+auto: &auto {type: url-test, url: https://www.gstatic.com/generate_204, interval: 600, tolerance: 50, include-all: true}
+
+proxy-groups:
+  - {name: 芜湖起飞, icon: https://clash-verge-rev.github.io/assets/icons/speed.svg, type: select, proxies: [香港节点, 台湾节点, 狮城节点, 日本节点, 美国节点, 手动挡位, DIRECT]}
+  - {name: 手动挡位, icon: https://clash-verge-rev.github.io/assets/icons/adjust.svg, type: select, include-all: true}
+  - {name: Telegram, icon: https://clash-verge-rev.github.io/assets/icons/telegram.svg, <<: *pr}
+  - {name: ChatGPT, icon: https://fastly.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Bot.png, <<: *pr}
+  - {name: YouTube, icon: https://clash-verge-rev.github.io/assets/icons/youtube.svg, <<: *pr}
+  - {name: 哔哩哔哩, icon: https://fastly.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/bilibili.png, type: select, proxies: [香港节点, 台湾节点, DIRECT]}
+  - {name: Apple, icon: https://fastly.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Apple.png, <<: *pr}
+  - {name: 漏网之鱼, icon: https://clash-verge-rev.github.io/assets/icons/fish.svg, <<: *pr}
+  - {name: 世界和平, icon: https://clash-verge-rev.github.io/assets/icons/block.svg, type: select, proxies: [REJECT, DIRECT]}
+
+  - {name: 香港节点, hidden: false, <<: *auto, filter: "^(?=.*((?i)🇭🇰|香港|(\b(HK|Hong)d{0,2}\b)))(?!.*((?i)MAX|回国|倍|校园|游戏|🎮|(\b(GAME)\b))).*$"}
+  - {name: 台湾节点, hidden: false, <<: *auto, filter: "^(?=.*((?i)🇨🇳|台湾|(\b(TW|Tai|Taiwan)d{0,2}\b)))(?!.*((?i)MAX|回国|倍|校园|游戏|🎮|(\b(GAME)\b))).*$"}
+  - {name: 狮城节点, hidden: false, <<: *auto, filter: "^(?=.*((?i)🇸🇬|新加坡|狮|(\b(SG|Singapore)d{0,2}\b)))(?!.*((?i)MAX|回国|倍|校园|游戏|🎮|(\b(GAME)\b))).*$"}
+  - {name: 日本节点, hidden: false, <<: *auto, filter: "^(?=.*((?i)🇯🇵|日本|川日|东京|大阪|泉日|埼玉|(\b(JP|Japan)d{0,2}\b)))(?!.*((?i)MAX|回国|倍|校园|游戏|🎮|(\b(GAME)\b))).*$"}
+  - {name: 美国节点, hidden: false, <<: *auto, filter: "^(?=.*((?i)🇺🇸|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|(\b(US|United States)d{0,2}\b)))(?!.*((?i)MAX|回国|倍|校园|游戏|🎮|(\b(GAME)\b))).*$"}
+
+rule-providers:
+  reject: # 广告域名列表
+    <<: *p
+    behavior: domain
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/reject.txt
+    path: ./ruleset/reject.yaml
+  Gemini:
+    <<: *p
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Gemini/Gemini.yaml
+    path: ./ruleset/Gemini.yaml
+  bilibili:
+    <<: *p
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/BiliBili/BiliBili.yaml
+    path: ./ruleset/bilibili.yaml
+  openai:
+    <<: *p
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/OpenAI/OpenAI.yaml
+    path: ./ruleset/openai.yaml
+  youtube:
+    <<: *p
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/YouTube/YouTube.yaml
+    path: ./ruleset/youtube.yaml
+  apple:
+    <<: *p
+    behavior: domain
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/apple.txt
+    path: ./ruleset/apple.yaml
+  proxy: # 代理域名列表
+    <<: *p
+    behavior: domain
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/proxy.txt
+    path: ./ruleset/proxy.yaml
+  direct: # 直连域名列表
+    <<: *p
+    behavior: domain
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/direct.txt
+    path: ./ruleset/direct.yaml
+  private: # 私有网络专用域名列表
+    <<: *p
+    behavior: domain
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/private.txt
+    path: ./ruleset/private.yaml
+  telegramcidr: # Telegram 使用的 IP 地址列表
+    <<: *p
+    behavior: ipcidr
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/telegramcidr.txt
+    path: ./ruleset/telegramcidr.yaml
+  cncidr: # 中国大陆 IP 地址列表
+    <<: *p
+    behavior: ipcidr
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/cncidr.txt
+    path: ./ruleset/cncidr.yaml
+  lancidr: # 局域网 IP 及保留 IP 地址列表
+    <<: *p
+    behavior: ipcidr
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/lancidr.txt
+    path: ./ruleset/lancidr.yaml
+  applications: # 需要直连的常见软件列表
+    <<: *p
+    behavior: classical
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/applications.txt
+    path: ./ruleset/applications.yaml
+
+rules:
+  - 'DOMAIN-SUFFIX,doi.org,DIRECT'
+  - 'DOMAIN-SUFFIX,cell.com,DIRECT'
+  - 'DOMAIN-SUFFIX,starbebo.sbs,芜湖起飞'
+  - 'DOMAIN-SUFFIX,sciencedirect.com,DIRECT'
+  - 'DOMAIN-SUFFIX,sparkmailapp.com,芜湖起飞'
+  - 'DOMAIN-SUFFIX,hysteria.network,芜湖起飞'
+  - 'DOMAIN-SUFFIX,hostinger.com,芜湖起飞'
+  - 'DOMAIN-SUFFIX,jusecloud.com,芜湖起飞'
+  - 'DOMAIN-KEYWORD,clash,芜湖起飞'
+  - 'DOMAIN-KEYWORD,bybit,手动挡位'
+  - 'DOMAIN,ping0.cc,ChatGPT'
+  - 'DOMAIN-SUFFIX,sioc.ac.cn,DIRECT'
+  - 'DOMAIN-SUFFIX,onlinelibrary.wiley.com,DIRECT'
+  - 'DOMAIN-SUFFIX,rsc.org,DIRECT'
+  - 'DOMAIN-SUFFIX,acs.org,DIRECT'
+  - 'DOMAIN-SUFFIX,scifinder-n.cas.org,DIRECT'
+  - 'DOMAIN-SUFFIX,reaxys.com,DIRECT'
+  - RULE-SET,reject,世界和平
+  - RULE-SET,openai,ChatGPT
+  - RULE-SET,Gemini,ChatGPT
+  - RULE-SET,youtube,YouTube
+  - RULE-SET,telegramcidr,Telegram,no-resolve
+  - RULE-SET,bilibili,哔哩哔哩
+  - RULE-SET,apple,Apple
+  - RULE-SET,proxy,芜湖起飞
+  - RULE-SET,applications,DIRECT
+  - RULE-SET,private,DIRECT
+  - RULE-SET,direct,DIRECT
+  - RULE-SET,cncidr,DIRECT,no-resolve
+  - RULE-SET,lancidr,DIRECT,no-resolve
+  - GEOIP,LAN,DIRECT,no-resolve
+  - GEOIP,CN,DIRECT,no-resolve
+  - MATCH,漏网之鱼
